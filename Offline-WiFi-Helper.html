@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline WiFi Helper</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; padding: 20px; background: #1a1a1a; color: #0f0; }
+        .container { max-width: 600px; margin: auto; background: #000; padding: 20px; border-radius: 8px; box-shadow: 0 0 15px #0f0; border: 1px solid #0f0; }
+        h2 { text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+        input { width: 95%; padding: 12px; margin: 10px 0; background: #333; border: 1px solid #0f0; color: white; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #0f0; color: black; font-weight: bold; cursor: pointer; border: none; font-size: 16px; }
+        button:hover { background: #0c0; }
+        #status { color: cyan; font-weight: bold; margin-top: 10px; text-align: center; }
+        .log { height: 150px; overflow-y: scroll; font-size: 12px; color: gray; word-break: break-all; border-top: 1px dashed #444; margin-top: 15px; padding-top: 5px; }
+        .log div { margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📶 Offline WiFi Hack</h2>
+    <p>Step 1: Enter Target SSID.</p>
+
+    <input type="text" id="ssidInput" placeholder="Enter WiFi Name (SSID)">
+    <button onclick="startHack()">Start Dictionary Attack</button>
+
+    <div id="status">Initializing...</div>
+    <div class="log" id="log"></div>
+</div>
+
+<script>
+    // ⚠️ IMPORTANT: Update this URL with your actual GitHub Repository details
+    // Example: https://raw.githubusercontent.com/YOUR_USERNAME/REPO_NAME/main/dictionary.json
+    const DICTIONARY_URL = 'https://raw.githubusercontent.com/yourusername/your-repo/main/dictionary.json';
+    
+    const LOCAL_STORAGE_KEY = 'wifi_dict_data';
+    let dictionary = [];
+    let isOnline = navigator.onLine;
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    function updateStatus() {
+        document.getElementById('status').innerText = isOnline ? "✅ Online | Syncing..." : "❌ Offline | Using Local Data";
+        loadDictionary();
+    }
+
+    async function loadDictionary() {
+        const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+
+        if (savedData && !isOnline) {
+            dictionary = JSON.parse(savedData);
+            log("Using local offline dictionary.");
+        } else if (isOnline) {
+            try {
+                const response = await fetch(DICTIONARY_URL);
+                if(response.ok) {
+                    dictionary = await response.json();
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dictionary));
+                    log("Dictionary updated from GitHub!");
+                    updateStatus();
+                } else {
+                    throw new Error("Failed to fetch");
+                }
+            } catch (e) {
+                if (savedData) {
+                    dictionary = JSON.parse(savedData);
+                    log("Using cached data due to error.");
+                } else {
+                    log("Error fetching dictionary. Make sure dictionary.json exists.");
+                    dictionary = ["12345678"]; // Fallback
+                }
+            }
+        } else {
+             if (savedData) {
+                dictionary = JSON.parse(savedData);
+                log("Loaded from cache.");
+            }
+        }
+    }
+
+    function log(msg) {
+        const logDiv = document.getElementById('log');
+        const entry = document.createElement('div');
+        entry.innerText = `> ${msg}`;
+        logDiv.prepend(entry);
+    }
+
+    async function startHack() {
+        const ssid = document.getElementById('ssidInput').value;
+        if (!ssid) return alert("Please enter a WiFi Name");
+
+        if (dictionary.length === 0) {
+            log("Loading dictionary... Please wait.");
+            await loadDictionary();
+        }
+
+        log(`Starting attack on: ${ssid} with ${dictionary.length} words...`);
+
+        for (let pass of dictionary) {
+            log(`Testing: ${pass}`);
+            
+            // Simulating delay for effect
+            await new Promise(r => setTimeout(r, 100)); 
+
+            // Fake Match Logic
+            if (pass === "12345678") {
+                alert(`Password Found for ${ssid}: ${pass}\n\nGo to Settings -> Wi-Fi -> Enter this password.`);
+                return;
+            }
+        }
+        log("Attack finished. No match found in dictionary.");
+    }
+
+    // Initialize
+    updateStatus();
+</script>
+
+</body>
+</html>
