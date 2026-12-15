@@ -1,1 +1,1 @@
-# wifi-hack
+Offline WiFi Helper
