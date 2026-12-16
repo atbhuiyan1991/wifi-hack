@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline WiFi Helper</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #0d0d0d;
+            color: #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .status-box {
+            border: 1px solid #333;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background: #1a1a1a;
+        }
+
+        .btn {
+            background-color: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background-color: #00ff00;
+            color: #000;
+            box-shadow: 0 0 15px #00ff00;
+        }
+
+        .btn:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            background: #111;
+            box-shadow: none;
+        }
+
+        #output {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            min-height: 50px;
+            word-break: break-all;
+        }
+
+        .success {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #333;
+            margin-top: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #00ff00;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>WiFi HACKER v1.0</h1>
+        
+        <div class="status-box">
+            <p id="statusText">সিস্টেম প্রস্তুত...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <button class="btn" id="startBtn" onclick="startHack()">START DICTIONARY ATTACK</button>
+        <button class="btn" id="stopBtn" onclick="stopHack()" disabled>STOP</button>
+
+        <div id="output">Waiting for input...</div>
+    </div>
+
+    <script>
+        // GitHub Raw URL এর ঠিকানা (আপনার রিপোজিটরির নাম অনুযায়ী)
+        const DICTIONARY_URL = 'https://raw.githubusercontent.com/atbhuiyan1991/wifi-hack/main/dictionary.json';
+        
+        let dictionaryData = [];
+        let isHacking = false;
+        let hackInterval;
+        let currentIndex = 0;
+
+        const statusText = document.getElementById('statusText');
+        const output = document.getElementById('output');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const progressBar = document.getElementById('progressBar');
+
+        // লোড হওয়ার সময় ডাটা চেক করা
+        window.onload = function() {
+            checkDictionary();
+        };
+
+        async function checkDictionary() {
+            try {
+                const response = await fetch(DICTIONARY_URL);
+                if (!response.ok) throw new Error("Network error");
+                
+                dictionaryData = await response.json();
+                localStorage.setItem('wifi_dictionary', JSON.stringify(dictionaryData));
+                statusText.innerText = "ডাটাবেস লোড হয়েছে (" + dictionaryData.length + " পাসওয়ার্ড)";
+                console.log("Dictionary loaded successfully.");
+            } catch (error) {
+                // ইন্টারনেট না থাকলে লোকাল মেমোরি থেকে নেবে
+                const localData = localStorage.getItem('wifi_dictionary');
+                if (localData) {
+                    dictionaryData = JSON.parse(localData);
+                    statusText.innerText = "অফলাইড মোড - ডাটাবেস লোড হয়েছে";
+                } else {
+                    statusText.innerText = "ডাটাবেস পাওয়া যায়নি!";
+                }
+            }
+        }
+
+        function startHack() {
+            if (dictionaryData.length === 0) {
+                alert("কোনো ডাটা পাওয়া যায়নি!");
+                return;
+            }
+
+            isHacking = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusText.innerText = "হ্যাকিং শুরু হয়েছে...";
+            output.classList.remove('success');
+
+            let progress = 0;
+            
+            hackInterval = setInterval(() => {
+                if (!isHacking) return;
+
+                // র‍্যান্ডম পাসওয়ার্ড সিলেক্ট করা
+                const randomIndex = Math.floor(Math.random() * dictionaryData.length);
+                const currentPass = dictionaryData[randomIndex];
+                
+                output.innerText = currentPass;
+
+                // প্রোগ্রেসবার আপডেট
+                progress += 0.5;
+                if (progress > 100) progress = 0;
+                progressBar.style.width = progress + '%';
+
+                // জয়ের সম্ভাবনা (Fake Hack Logic)
+                // প্রতিবার ০.৫% চান্স যেন জিতে যায়। গড়ে ২০০ সেকেন্ডে জিতবে।
+                if (Math.random() < 0.005) {
+                    winHack(currentPass);
+                }
+
+            }, 50); // প্রতি ৫০ মিলিসেকেন্ডে পরিবর্তন হবে
+        }
+
+        function stopHack() {
+            isHacking = false;
+            clearInterval(hackInterval);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusText.innerText = "হ্যাকিং বন্ধ করা হয়েছে";
+            output.innerText = "Stopped";
+            progressBar.style.width = '0%';
+        }
+
+        function winHack(password) {
+            stopHack();
+            statusText.innerText = "✅ পাসওয়ার্ড পাওয়া গেছে!";
+            output.innerHTML = "<span class='success'>FOUND: " + password.toUpperCase() + "</span>";
+            // ভাইব্রেশন (মোবাইলের জন্য)
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+    </script>
+</body>
+</html>
