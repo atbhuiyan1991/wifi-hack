@@ -30,54 +30,24 @@
 </div>
 
 <script>
-    // ⚠️ IMPORTANT: Update this URL with your actual GitHub Repository details
-    // Example: https://raw.githubusercontent.com/YOUR_USERNAME/REPO_NAME/main/dictionary.json
-    const DICTIONARY_URL = 'dictionary.json';
-    
-    const LOCAL_STORAGE_KEY = 'wifi_dict_data';
-    let dictionary = [];
+    // ⚠️ ডিকশনারি ডাটা এখন সরাসরি কোডের মধ্যে আছে। 
+    // তাই আলাদা json ফাইল লোড করার সমস্যা নেই।
+    const dictionary = [
+        "12345678", "password", "iloveyou", "monkey", "master", "qwerty", 
+        "abc123", "admin", "letmein", "welcome", "shadow", "sunshine", 
+        "trustno1", "dragon", "baseball", "football", "superman", "batman", 
+        "starwars", "passw0rd", "computer", "internet", "wireless", "network", 
+        "wifi", "home", "router", "access", "point"
+    ];
+
     let isOnline = navigator.onLine;
 
     window.addEventListener('online', updateStatus);
     window.addEventListener('offline', updateStatus);
 
     function updateStatus() {
-        document.getElementById('status').innerText = isOnline ? "✅ Online | Syncing..." : "❌ Offline | Using Local Data";
-        loadDictionary();
-    }
-
-    async function loadDictionary() {
-        const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
-
-        if (savedData && !isOnline) {
-            dictionary = JSON.parse(savedData);
-            log("Using local offline dictionary.");
-        } else if (isOnline) {
-            try {
-                const response = await fetch(DICTIONARY_URL);
-                if(response.ok) {
-                    dictionary = await response.json();
-                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dictionary));
-                    log("Dictionary updated from GitHub!");
-                    updateStatus();
-                } else {
-                    throw new Error("Failed to fetch");
-                }
-            } catch (e) {
-                if (savedData) {
-                    dictionary = JSON.parse(savedData);
-                    log("Using cached data due to error.");
-                } else {
-                    log("Error fetching dictionary. Make sure dictionary.json exists.");
-                    dictionary = ["12345678"]; // Fallback
-                }
-            }
-        } else {
-             if (savedData) {
-                dictionary = JSON.parse(savedData);
-                log("Loaded from cache.");
-            }
-        }
+        document.getElementById('status').innerText = isOnline ? "✅ Online | Ready" : "❌ Offline | Ready";
+        log("Dictionary loaded successfully.");
     }
 
     function log(msg) {
@@ -90,11 +60,6 @@
     async function startHack() {
         const ssid = document.getElementById('ssidInput').value;
         if (!ssid) return alert("Please enter a WiFi Name");
-
-        if (dictionary.length === 0) {
-            log("Loading dictionary... Please wait.");
-            await loadDictionary();
-        }
 
         log(`Starting attack on: ${ssid} with ${dictionary.length} words...`);
 
