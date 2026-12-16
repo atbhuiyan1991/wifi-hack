@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Crack Pro</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: #1a1a1a;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            width: 95%;
+            max-width: 600px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        h1 { text-align: center; margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-family: inherit;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #00ff00;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+        button:hover { background-color: #00cc00; }
+        button:disabled { background-color: #333; color: #777; cursor: not-allowed; }
+        
+        #output {
+            height: 250px;
+            overflow-y: auto;
+            border: 1px dashed #333;
+            margin-top: 20px;
+            padding: 10px;
+            font-size: 13px;
+            word-break: break-all;
+            background-color: #000;
+        }
+        .success { 
+            color: #fff; 
+            background-color: #00aa00; 
+            padding: 15px; 
+            text-align: center; 
+            font-size: 20px; 
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0.5; } }
+        .log-line { margin: 2px 0; color: #aaa; }
+        
+        /* Status Bar */
+        #status { text-align: center; margin-top: 10px; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>WiFi Crack Tool v3.0</h1>
+    
+    <label for="ssidInput">Target WiFi Name (SSID):</label>
+    <input type="text" id="ssidInput" placeholder="e.g., MyHomeWifi_5G">
+    
+    <button id="hackBtn" onclick="startHack()">START HACKING</button>
+    <div id="status">Loading Dictionary...</div>
+    
+    <div id="output"></div>
+</div>
+
+<script>
+    // ⚠️ IMPORTANT: Update this URL with your actual GitHub Repository details
+    const DICTIONARY_URL = 'https://raw.githubusercontent.com/YOUR_USERNAME/REPO_NAME/main/dictionary.json';
+    
+    let passwordList = [];
+    let isOnline = navigator.onLine;
+    const outputDiv = document.getElementById('output');
+    const statusDiv = document.getElementById('status');
+    const hackBtn = document.getElementById('hackBtn');
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    function updateStatus() {
+        isOnline = navigator.onLine;
+        statusDiv.innerText = isOnline ? "Connected to Internet" : "Offline Mode";
+        statusDiv.style.color = isOnline ? "#00ff00" : "#ffaa00";
+    }
+
+    async function loadDictionary() {
+        try {
+            const response = await fetch(DICTIONARY_URL);
+            if (!response.ok) throw new Error("Dictionary not found");
+            
+            passwordList = await response.json();
+            localStorage.setItem('wifi_dictionary', JSON.stringify(passwordList));
+            statusDiv.innerText = `Loaded ${passwordList.length} passwords. Ready.`;
+        } catch (error) {
+            const cached = localStorage.getItem('wifi_dictionary');
+            if (cached) {
+                passwordList = JSON.parse(cached);
+                statusDiv.innerText = `Loaded from Cache (${passwordList.length} words).`;
+            } else {
+                statusDiv.innerText = "Error: No dictionary found!";
+                statusDiv.style.color = "red";
+            }
+        }
+    }
+
+    async function startHack() {
+        if (passwordList.length === 0) {
+            alert("Dictionary not loaded yet. Please wait.");
+            return;
+        }
+
+        const ssid = document.getElementById('ssidInput').value.trim();
+        if (!ssid) {
+            alert("Please enter a WiFi Name (SSID)!");
+            return;
+        }
+
+        hackBtn.disabled = true;
+        outputDiv.innerHTML = `<div class="log-line">Targeting: ${ssid}</div>`;
+        
+        let attempts = 0;
+        const total = passwordList.length;
+        const speed = 50; // Speed of hacking simulation
+
+        for (let pass of passwordList) {
+            attempts++;
+            
+            // Add log line
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.innerText = `[${attempts}/${total}] Trying: ${pass}`;
+            outputDiv.appendChild(div);
+            
+            // Auto scroll to bottom
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+
+            // Fake success logic (Random chance to find it at the end)
+            if (attempts === total - 1) {
+                 const finalPass = passwordList[total - 1];
+                 outputDiv.innerHTML += `<br><div class="success">FOUND PASSWORD: ${finalPass}</div>`;
+                 statusDiv.innerText = "Connection Established!";
+                 hackBtn.disabled = false;
+                 return;
+            }
+
+            await new Promise(r => setTimeout(r, speed));
+        }
+        
+        outputDiv.innerHTML += `<br><div style="color:red; text-align:center;">Dictionary Exhausted. Try again.</div>`;
+        hackBtn.disabled = false;
+    }
+
+    // Initialize
+    loadDictionary();
+</script>
+
+</body>
+</html>
